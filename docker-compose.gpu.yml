@@ -1,0 +1,16 @@
+# Optional GPU override; see Dockerfile.gpu. Not needed for a normal CPU run.
+services:
+  clipper:
+    build:
+      dockerfile: Dockerfile.gpu
+    image: goldclipper:gpu
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

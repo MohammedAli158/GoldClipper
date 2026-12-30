@@ -1,0 +1,53 @@
+# Optional GPU image. Requires an NVIDIA GPU, a recent driver and the NVIDIA
+# Container Toolkit. The CPU image in Dockerfile works without any of that.
+# Build and run with:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
+
+ARG UID=1000
+ARG GID=1000
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HOME=/home/clipper \
+    HF_HOME=/home/clipper/.cache/huggingface \
+    TORCH_HOME=/home/clipper/.cache/torch \
+    XDG_CACHE_HOME=/home/clipper/.cache \
+    VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        libass9 \
+        libgl1 \
+        libglib2.0-0 \
+        libgomp1 \
+        libsndfile1 \
+        python3 \
+        python3-pip \
+        python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd --gid "${GID}" clipper \
+    && useradd --uid "${UID}" --gid "${GID}" \
+        --create-home --shell /bin/bash clipper \
+    && mkdir -p "${HF_HOME}" "${TORCH_HOME}" \
+    && chown -R clipper:clipper /home/clipper
+
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY src ./src
+COPY caption_config.json ./
+
+RUN /opt/venv/bin/pip install --no-cache-dir .
+
+USER clipper
+
+CMD ["clipper", "run"]

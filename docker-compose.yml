@@ -1,0 +1,22 @@
+services:
+  clipper:
+    build:
+      context: .
+      args:
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
+    image: goldclipper:cpu
+    env_file:
+      - .env
+    volumes:
+      - ./input:/data/input
+      - ./output:/data/output
+      - ./.workdir:/data/workdir
+      - clipper-model-cache:/home/clipper/.cache
+    environment:
+      HF_HOME: /home/clipper/.cache/huggingface
+      TORCH_HOME: /home/clipper/.cache/torch
+      XDG_CACHE_HOME: /home/clipper/.cache
+
+volumes:
+  clipper-model-cache:

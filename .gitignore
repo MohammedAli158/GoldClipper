@@ -1,0 +1,13 @@
+.workdir/
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+output/*
+!output/.gitkeep
+input/*
+!input/.gitkeep
